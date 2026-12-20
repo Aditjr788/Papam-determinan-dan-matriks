@@ -1,125 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PANDEMIKS - Kalkulator Matriks</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <header>
-      <h1 class="title">Pandemiks</h1>
-      <p>Papan Determinan dan Matriks</p>
-    </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hitung determinan dan invers matriks 2×2 sampai 5×5 dengan pecahan eksak dan penjelasan langkah demi langkah.">
+  <title>Pandemiks · Kalkulator matriks</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="matrix.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Menu utama">
+      <span class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M8 4H3v28h5m20 0h5V4h-5" stroke-width="3"/>
+          <g fill="currentColor" stroke="none">
+            <rect x="10" y="10" width="6.5" height="6.5" rx="1.4"/>
+            <rect x="10" y="20" width="6.5" height="6.5" rx="1.4"/>
+            <rect x="20" y="20" width="6.5" height="6.5" rx="1.4"/>
+            <rect x="20" y="10" width="6.5" height="6.5" rx="1.4" fill="#fb9845"/>
+          </g>
+        </svg>
+        Pandemiks
+      </span>
+      <button type="button" id="help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14q6-1.5 10 1 4-2.5 10-1V5q-6-1.5-10 1v14"/></svg>
+        Panduan
+      </button>
+      <a href="https://github.com/Aditjr788/Papam-determinan-dan-matriks" aria-label="GitHub Pandemiks">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="stroke:none" aria-hidden="true"><path d="M12 .9a11.3 11.3 0 0 0-3.6 22c.56.1.77-.25.77-.55v-2.1c-3.14.69-3.8-1.34-3.8-1.34-.52-1.3-1.26-1.65-1.26-1.65-1-.7.08-.68.08-.68 1.14.08 1.74 1.17 1.74 1.17 1 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.52-2.51-.29-5.15-1.26-5.15-5.6 0-1.23.44-2.25 1.16-3.04-.12-.28-.5-1.43.11-2.99 0 0 .95-.3 3.12 1.16a10.7 10.7 0 0 1 5.65 0c2.16-1.46 3.1-1.16 3.1-1.16.62 1.56.23 2.71.12 2.99.72.79 1.16 1.81 1.16 3.04 0 4.35-2.65 5.3-5.17 5.58.41.36.77 1.05.77 2.12v3.08c0 .3.2.66.78.55A11.3 11.3 0 0 0 12 .9Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </header>
 
-    <div class="container">
-      <div class="row-container">
-        <section class="calc-section half-width">
-          <h2>Determinan 2x2</h2>
-          <div class="matrix-input-group">
-            <div class="matrix matrix-2x2">
-              <input type="number" value="4" id="det2x2_a11" />
-              <input type="number" value="3" id="det2x2_a12" />
-              <input type="number" value="2" id="det2x2_a21" />
-              <input type="number" value="1" id="det2x2_a22" />
+  <main class="wrap">
+    <div class="intro">
+      <h1>Kalkulator matriks</h1>
+      <p>Hitung determinan dan invers, lalu pelajari langkah penyelesaiannya.</p>
+      <svg class="diagram" viewBox="0 0 360 156" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#cdcde6"/></pattern>
+          <pattern id="grid" width=".25" height=".25" patternContentUnits="objectBoundingBox" patternUnits="objectBoundingBox">
+            <path d="M0 .25V0H.25" stroke="#8070ed" stroke-width=".009"/>
+          </pattern>
+        </defs>
+        <rect x="6" y="16" width="350" height="128" fill="url(#dots)"/>
+        <path d="M24 106H334m-6-4 6 4-6 4M132 143V10m-4 6 4-6 4 6" stroke="#aaaac9" stroke-width="1.35"/>
+        <path d="M132 106V46h99v60" stroke="#f59b43" stroke-dasharray="5 5" fill="#ffbb581a"/>
+        <g transform="matrix(122 -42 -42 -48 132 106)">
+          <rect width="1" height="1" fill="#d6d0ff" fill-opacity=".73"/>
+          <rect width="1" height="1" fill="url(#grid)"/>
+        </g>
+        <path d="M132 106 90 58l122-42 42 48z" stroke="#6150d4" stroke-width="2"/>
+        <path d="M132 106 254 64m-10-1 10 1-7 7M132 106 90 58m2 10-2-10 10 3" stroke="#5141c7" stroke-width="3"/>
+        <g fill="#fff" stroke="#5441d1" stroke-width="2.5"><circle cx="132" cy="106" r="4"/><circle cx="212" cy="16" r="3.5"/></g>
+        <circle cx="231" cy="46" r="4" fill="#ff983f" stroke="#fff"/>
+      </svg>
+    </div>
+
+    <div class="workspace">
+      <form id="calculator" class="panel" novalidate>
+        <div class="heading">
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H3v18h3m12 0h3V3h-3M8 9h1m6 0h1m-8 6h1m6 0h1" stroke-width="2.4"/></svg>Matriks A</h2>
+          <button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .8 6"/></svg>Atur ulang</button>
+        </div>
+        <div class="row">
+          <span id="size-label">Ordo</span>
+          <div class="switch sizes" role="group" aria-labelledby="size-label">
+            <button type="button" data-size="2" aria-pressed="false">2 × 2</button>
+            <button type="button" data-size="3" aria-pressed="true">3 × 3</button>
+            <button type="button" data-size="4" aria-pressed="false">4 × 4</button>
+            <button type="button" data-size="5" aria-pressed="false">5 × 5</button>
+          </div>
+        </div>
+        <div class="input-area">
+          <div id="entries" class="brackets" role="group" aria-label="Elemen matriks A"></div>
+        </div>
+        <p id="error" role="alert"></p>
+        <div class="tools">
+          <button type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3m-3-3 3 3-3 3"/></svg>Acak</button>
+          <button type="button" id="identity"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h.1M12 12h.1M17 17h.1" stroke-width="3"/></svg>Identitas</button>
+          <button type="button" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 9-6a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H8l-6-6a2 2 0 0 1 0-3l2-2Zm2-1 10 8m-4 4h10"/></svg>Kosongkan</button>
+        </div>
+        <button class="primary" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.3"/></svg>
+          Hitung matriks
+        </button>
+      </form>
+
+      <section class="panel" id="results" tabindex="-1" aria-labelledby="results-title">
+        <div class="heading">
+          <h2 id="results-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6m4 0 2 2 5-6" stroke-width="2.2"/></svg>Hasil perhitungan</h2>
+          <button type="button" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Salin hasil</span></button>
+        </div>
+        <p id="status" class="sr" role="status"></p>
+        <p id="pending" hidden>Lengkapi matriks, lalu tekan <strong>Hitung matriks</strong>.</p>
+        <div id="answer">
+          <div class="det row">
+            <div>Determinan<div class="value">det(A) = <strong id="det"></strong></div></div>
+            <span id="badge"></span>
+          </div>
+          <div class="row">
+            <h3>Invers matriks</h3>
+            <div class="switch" id="format" role="group" aria-label="Format invers">
+              <button type="button" aria-pressed="true">Pecahan</button>
+              <button type="button" aria-pressed="false">Desimal</button>
             </div>
-            <button onclick="calculateDet2x2()">Hitung Det</button>
           </div>
-          <div class="result-box yellow-bg" id="result-det2x2">?</div>
-        </section>
-
-        <section class="calc-section half-width">
-          <h2>Invers 2x2</h2>
-          <div class="matrix-input-group">
-            <div class="matrix matrix-2x2">
-              <input type="number" value="4" id="inv2x2_a11" />
-              <input type="number" value="3" id="inv2x2_a12" />
-              <input type="number" value="2" id="inv2x2_a21" />
-              <input type="number" value="1" id="inv2x2_a22" />
-            </div>
-            <button onclick="calculateInv2x2()">Hitung Invers</button>
-          </div>
-          <div
-            class="matrix result-matrix matrix-2x2 final-inverse"
-            id="result-inv2x2"
-          >
-            <span class="cell">?</span>
-            <span class="cell">?</span>
-            <span class="cell">?</span>
-            <span class="cell">?</span>
-          </div>
-        </section>
-      </div>
-
-      <hr />
-
-      <section class="calc-section full-width">
-        <h2>Determinan 3x3</h2>
-        <div class="matrix-input-group">
-          <div class="matrix matrix-3x3">
-            <input type="number" value="1" id="det3x3_a11" />
-            <input type="number" value="2" id="det3x3_a12" />
-            <input type="number" value="3" id="det3x3_a13" />
-            <input type="number" value="0" id="det3x3_a21" />
-            <input type="number" value="1" id="det3x3_a22" />
-            <input type="number" value="4" id="det3x3_a23" />
-            <input type="number" value="5" id="det3x3_a31" />
-            <input type="number" value="6" id="det3x3_a32" />
-            <input type="number" value="0" id="det3x3_a33" />
-          </div>
-          <button onclick="calculateDet3x3()">Hitung Det</button>
-        </div>
-        <div class="result-box yellow-bg" id="result-det3x3">?</div>
-      </section>
-
-      <hr />
-
-      <section class="calc-section full-width">
-        <h2>Invers 3x3</h2>
-        <div class="matrix-input-group">
-          <div class="matrix matrix-3x3 input-matrix-3x3">
-            <input type="number" value="1" id="inv3x3_a11" />
-            <input type="number" value="2" id="inv3x3_a12" />
-            <input type="number" value="3" id="inv3x3_a13" />
-            <input type="number" value="0" id="inv3x3_a21" />
-            <input type="number" value="1" id="inv3x3_a22" />
-            <input type="number" value="4" id="inv3x3_a23" />
-            <input type="number" value="5" id="inv3x3_a31" />
-            <input type="number" value="6" id="inv3x3_a32" />
-            <input type="number" value="0" id="inv3x3_a33" />
-          </div>
-          <button onclick="calculateInv3x3()">Hitung Invers</button>
-        </div>
-
-        <div class="invers-3x3-display">
-          <span class="fraction">
-            1 / <span id="inv3x3_det" class="orange-bg det-box">DET</span>
-          </span>
-          <span class="times-symbol">×</span>
-          <div class="matrix result-matrix matrix-3x3" id="result-inv3x3-adj">
-            <span class="cell">?</span><span class="cell">?</span
-            ><span class="cell">?</span> <span class="cell">?</span
-            ><span class="cell">?</span><span class="cell">?</span>
-            <span class="cell">?</span><span class="cell">?</span
-            ><span class="cell">?</span>
-          </div>
-        </div>
-
-        <p style="margin-top: 20px">=</p>
-
-        <div
-          class="matrix result-matrix matrix-3x3 final-inverse"
-          id="result-inv3x3-final"
-        >
-          <span class="cell">?</span><span class="cell">?</span
-          ><span class="cell">?</span> <span class="cell">?</span
-          ><span class="cell">?</span><span class="cell">?</span>
-          <span class="cell">?</span><span class="cell">?</span
-          ><span class="cell">?</span>
+          <div class="scroll" id="inverse" role="region" aria-label="Hasil invers"></div>
+          <small id="scroll-hint" hidden>Geser matriks ke samping untuk melihat semua kolom.</small>
         </div>
       </section>
     </div>
 
-    <script src="script.js"></script>
-  </body>
+    <section class="panel" id="lesson">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Langkah penyelesaian</h2>
+      <div id="steps"></div>
+    </section>
+    <footer>Pandemiks · Papan Determinan dan Matriks</footer>
+  </main>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog" class="heading">
+      <h2 id="guide-title">Panduan singkat</h2>
+      <button aria-label="Tutup panduan" autofocus>×</button>
+    </form>
+    <p>Pilih ordo untuk memuat contoh. <b>Atur ulang</b> mengembalikan contoh untuk ordo yang sama.</p>
+    <p>Isi setiap sel dengan bilangan bulat, desimal atau pecahan, misalnya <b>−3</b>, <b>0,25</b> atau <b>1/4</b>. Gunakan paling banyak 12 digit per sel.</p>
+    <p>Tekan <b>Enter</b> atau <b>Hitung matriks</b>. Jika determinan nol, matriks tidak memiliki invers.</p>
+    <p>Buka langkah di bawah hasil untuk melihat perhitungan. Pilih elemen kofaktor untuk menelusuri minornya.</p>
+    <p>Tampilan desimal dibulatkan hingga 6 angka signifikan. <b>Salin hasil</b> menyalin nilai eksak.</p>
+  </dialog>
+</body>
 </html>
