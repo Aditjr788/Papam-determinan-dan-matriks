@@ -1,6 +1,6 @@
 # Pandemiks
 
-**Papan Determinan dan Matriks** is an Indonesian-language calculator for learning how determinants, cofactors and inverses fit together. It runs offline in a modern browser. Your matrix stays on your device.
+**Papan Determinan dan Matriks** is an Indonesian-language tool for exploring determinants, inverses, Gauss–Jordan elimination and systems of linear equations. It runs offline in a modern browser. Your matrix stays on your device.
 
 ![Pandemiks showing a three-by-three matrix, its determinant of one and its inverse](preview.png)
 
@@ -12,6 +12,14 @@ Download this branch with **Code → Download ZIP**, extract the files and open 
 2. Enter integers, decimals (`0.25` or `0,25`) or fractions (`-3/4`). Each entry accepts up to 12 digits in total. Leave the minus sign in front and use a positive denominator.
 3. Press **Enter** or **Hitung matriks**. Open **Langkah penyelesaian** and select an entry under **Tentukan kofaktor** to see the corresponding minor.
 4. Switch between **Pecahan** for exact values and **Desimal** for an approximation to six significant digits. **Salin hasil** copies the exact determinant and tab-separated inverse.
+
+## Other modes
+
+- **Gauss–Jordan** accepts rectangular matrices with 2–5 rows and 2–5 columns. Inspect the rank and reduced row echelon form (RREF). Use **Sebelumnya** and **Berikutnya** to compare the matrix before and after each row operation. The highlighted rows change.
+- **SPL** solves systems with 2–5 equations and 2–5 variables. Enter one equation per row, with the right-hand side in the **b** column. For example, enter `2`, `-1`, `3` for 2x₁ − x₂ = 3. Try **Contoh SPL** for a unique solution, a family of solutions or a contradiction. Each parameter in a family can take any real value independently.
+- **Latihan** has ten questions with worked answers. Enter a number or choose an option, then use **Periksa jawaban**. Equivalent fractions are accepted. Each valid answer counts once. Repeat missed questions or restart the full set.
+
+You can switch modes without losing your inputs or quiz progress. Reloading the page clears the session.
 
 ## Latihan singkat
 
@@ -48,9 +56,21 @@ console.log(result.inverse);     // [["-1/2", "3/2"], ["1", "-2"]]
 - Use plain decimal strings for small numbers such as `"0.0000000001"`. Exponential notation, empty cells and zero denominators are rejected. Cell errors include zero-based `row` and `column` indices.
 - The solver uses exact BigInt fractions and expands along the first row. Cofactor expansion grows rapidly with matrix size, so the calculator stops at 5 × 5.
 
+Use `eliminate(A)` to get `initial`, `rref`, `rank` and an ordered list of `steps`. Each step stores the matrix after a row swap, division or addition of a multiple of another row. Pass `true` for an augmented matrix.
+
+```js
+const { eliminate } = require("./matrix.js");
+const system = eliminate([[1, 2, 3], [2, 4, 6]], true);
+console.log(system.type);   // "infinite"
+console.log(system.values); // ["3", "0"]
+console.log(system.basis);  // [["-2", "1"]]
+```
+
+Here the solutions are (3, 0) + t(−2, 1). A `unique` solution has an empty basis. A system of type `none` has no solution vectors. For augmented input, `rank` always describes the coefficient matrix A.
+
 ## Checks and contributions
 
-Run `node matrix.test.js` with Node.js 18 or newer. The checks cover the original examples, invalid input, singular matrices, exact fractions and the identity A × A⁻¹ = I for all supported sizes.
+Run `node matrix.test.js` with Node.js 18 or newer. The checks cover the original examples, input validation, singular matrices, exact fractions, A × A⁻¹ = I, row operations, rectangular matrices and all three solution types.
 
 For a bug report, include the input matrix, expected result and actual result. Include the browser and screen width for layout issues. Reports in Indonesian and English are welcome. For a calculation change, include a reproducible example in the checks. For interface changes, try both a phone-sized screen and a desktop.
 

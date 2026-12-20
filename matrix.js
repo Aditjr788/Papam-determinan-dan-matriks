@@ -49,14 +49,14 @@ const Pandemiks = (() => {
     return dot(m[0], first);
   }
 
-  function solve(matrix) {
-    const size = matrix?.length;
-    // ponytail: cap cofactor expansion at 5×5. Use elimination for larger matrices.
-    if (!Array.isArray(matrix) || size < 2 || size > 5 ||
-        Array.from(matrix).some(row => !Array.isArray(row) || row.length !== size)) {
-      throw new RangeError("Gunakan matriks persegi berordo 2 sampai 5.");
+  const strings = grid => grid.map(row => row.map(String));
+
+  function parseMatrix(matrix, width) {
+    if (!Array.isArray(matrix) || matrix.length < 2 || matrix.length > 5 ||
+        Array.from(matrix).some(row => !Array.isArray(row) || row.length !== width)) {
+      throw new RangeError("Periksa jumlah baris dan panjang setiap baris.");
     }
-    const m = matrix.map((row, i) => Array.from(row, (value, j) => {
+    return matrix.map((row, i) => Array.from(row, (value, j) => {
       try {
         return parse(value);
       } catch (error) {
@@ -65,11 +65,15 @@ const Pandemiks = (() => {
         throw error;
       }
     }));
+  }
+
+  function solve(matrix) {
+    // ponytail: cap cofactor expansion at 5×5. Use elimination for larger matrices.
+    const m = parseMatrix(matrix, matrix?.length);
     const minors = m.map((row, i) => row.map((_, j) => determinant(minor(m, i, j))));
     const cofactors = minors.map((row, i) => row.map((x, j) => signed(x, i, j)));
     const det = dot(m[0], cofactors[0]);
     const adjugate = m.map((_, j) => cofactors.map(row => row[j]));
-    const strings = grid => grid.map(row => row.map(String));
     return {
       matrix: strings(m),
       determinant: String(det),
@@ -80,7 +84,62 @@ const Pandemiks = (() => {
     };
   }
 
-  return { solve, parse, minor };
+  // With an augmented matrix, the last column is b in Ax = b.
+  function eliminate(matrix, augmented = false) {
+    const width = matrix?.[0]?.length;
+    const n = width - Number(augmented);
+    if (n < 2 || n > 5) throw new RangeError("Gunakan 2 sampai 5 kolom koefisien.");
+    const m = parseMatrix(matrix, width);
+    const initial = strings(m);
+    const pivots = [];
+    const steps = [];
+    function record(type, row, other, factor) {
+      steps.push({ type, row, other, factor: factor?.toString(), matrix: strings(m) });
+    }
+
+    for (let col = 0; col < width && pivots.length < m.length; col++) {
+      const row = pivots.length;
+      const pivot = m.findIndex((r, i) => i >= row && r[col].n !== 0n);
+      if (pivot === -1) continue;
+      if (pivot !== row) {
+        [m[row], m[pivot]] = [m[pivot], m[row]];
+        record("swap", row, pivot);
+      }
+      const divisor = m[row][col];
+      if (divisor.n !== divisor.d) {
+        m[row] = m[row].map(x => x.divide(divisor));
+        record("divide", row, null, divisor);
+      }
+      for (let i = 0; i < m.length; i++) {
+        if (i === row || m[i][col].n === 0n) continue;
+        const factor = m[i][col].negate();
+        m[i] = m[i].map((x, j) => x.add(m[row][j].multiply(factor)));
+        record("add", i, row, factor);
+      }
+      pivots.push(col);
+    }
+
+    const inconsistent = pivots.includes(n);
+    const rank = pivots.length - Number(inconsistent);
+    const result = { initial, rref: strings(m), rank, steps };
+    if (!augmented) return result;
+    if (inconsistent) return { ...result, type: "none" };
+
+    // Set all free variables to zero, then vary one at a time.
+    const values = Array(n).fill("0");
+    pivots.forEach((col, row) => { values[col] = String(m[row][n]); });
+    const basis = [];
+    for (let j = 0; j < n; j++) {
+      if (pivots.includes(j)) continue;
+      const vector = Array(n).fill("0");
+      vector[j] = "1";
+      pivots.forEach((col, row) => { vector[col] = String(m[row][j].negate()); });
+      basis.push(vector);
+    }
+    return { ...result, type: basis.length ? "infinite" : "unique", values, basis };
+  }
+
+  return { solve, parse, minor, eliminate };
 })();
 
 if (typeof module !== "undefined") module.exports = Pandemiks;

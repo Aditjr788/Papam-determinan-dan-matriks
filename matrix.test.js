@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { solve, parse } = require("./matrix.js");
+const { solve, parse, eliminate } = require("./matrix.js");
 
 // Original examples, including determinant sign and transpose of the cofactors.
 const two = solve([[4, 3], [2, 1]]);
@@ -37,4 +37,29 @@ for (let n = 2; n <= 5; n++) {
   a[0] = a[1].slice();
   assert.equal(solve(a).inverse, null);
 }
-console.log("Pandemiks checks passed (2×2 to 5×5).");
+const sample = [[0, 2, 4], [1, 1, 3]];
+const reduced = eliminate(sample);
+assert.deepEqual(reduced.rref, [["1", "0", "1"], ["0", "1", "2"]]);
+assert.deepEqual(reduced.steps.map(s => s.type), ["swap", "divide", "add"]);
+assert.deepEqual(reduced.steps[0].matrix, [["1", "1", "3"], ["0", "2", "4"]]);
+assert.equal(reduced.rank, 2);
+assert.deepEqual(sample, [[0, 2, 4], [1, 1, 3]]);
+assert.equal(eliminate([[0, 0], [0, 0]]).rank, 0);
+assert.equal(eliminate([[1, 0], [0, 1]]).steps.length, 0);
+assert.throws(() => eliminate([[1, 1], [2, 2]], true), RangeError);
+assert.throws(() => eliminate([[1, 2], [2]]), RangeError);
+assert.throws(() => eliminate([[0, 1, ""], [3, 2, 1]], true), { row: 0, column: 2 });
+
+const unique = eliminate([[2, 1, 2], [1, -1, "-1/2"], [3, 0, "1,5"]], true);
+assert.equal(unique.type, "unique");
+assert.deepEqual(unique.values, ["1/2", "1"]);
+const none = eliminate([[1, 1, 3], [2, 2, 7]], true);
+assert.equal(none.type, "none");
+assert.equal(none.rank, 1);
+assert.deepEqual(none.rref, [["1", "1", "0"], ["0", "0", "1"]]);
+const infinite = eliminate([[0, 2, -3, 6], [0, 4, -6, 12]], true);
+assert.equal(infinite.type, "infinite");
+assert.deepEqual(infinite.values, ["0", "3", "0"]);
+assert.deepEqual(infinite.basis, [["1", "0", "0"], ["0", "3/2", "1"]]);
+assert.equal(eliminate([[0, 0, 0], [0, 0, 0]], true).basis.length, 2);
+console.log("Pandemiks checks passed (determinants, inverses, RREF and linear systems).");

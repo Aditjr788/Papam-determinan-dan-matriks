@@ -16,7 +16,7 @@ h1, h2, h3 { line-height: 1.25; }
 h1 { font-size: clamp(32px, 3.3vw, 44px); letter-spacing: -.045em; }
 h2 { font-size: 20px; letter-spacing: -.025em; }
 h3, .row { font-size: 15px; font-weight: 600; }
-button, a, input { font: inherit; color: inherit; }
+button, a, input, select { font: inherit; color: inherit; }
 button, a {
   background: none;
   border: 0;
@@ -49,6 +49,9 @@ nav, .brand, .heading, h2, button, a, .switch, .tools, .row, .equation, summary,
 }
 header { background: #fff; border-bottom: 1px solid var(--line); }
 nav { height: 72px; gap: 26px; }
+.modes { display: flex; align-self: stretch; gap: 23px; margin: 0 auto; }
+.modes button { border-radius: 0; border-bottom: 3px solid transparent; padding-top: 7px; }
+.modes button[aria-pressed=true] { border-color: var(--purple); color: var(--purple); }
 .brand { margin-right: auto; font-size: 23px; letter-spacing: -.045em; font-weight: 750; }
 .brand svg { width: 35px; height: 35px; color: var(--purple); }
 nav a { padding: 6px 14px; border: 1px solid #dcdfea; color: var(--ink); }
@@ -109,6 +112,23 @@ h2 svg { width: 23px; height: 23px; color: var(--purple); }
   gap: 10px;
   padding: 8px 19px;
 }
+#entries.augmented { max-width: 100%; gap: 7px; }
+#entries span { font-weight: 600; color: var(--muted); text-align: center; }
+#entries span:last-of-type { color: var(--purple); }
+#entries .rhs { background: #f3f1ff; border-color: #c6bff7; color: #4836bb; }
+select {
+  background: #f5f5fb;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid #e0e1ef;
+  color: var(--ink);
+  cursor: pointer;
+}
+#dimensions label { display: flex; align-items: center; gap: 10px; }
+#dimensions select { min-width: 72px; }
+#samples { font-size: 13px; max-width: 126px; font-weight: 600; }
+#spl-help, #reason { font-size: 14px; margin-top: 12px; line-height: 1.55; }
+#spl-help { color: var(--muted); }
 input, table, .formula, .equation, .value { font-variant-numeric: tabular-nums; }
 input {
   width: 100%;
@@ -217,6 +237,70 @@ dialog p { margin-top: 14px; }
 footer { margin: 32px 0; font-size: 13px; color: var(--muted); text-align: center; }
 .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 
+#linear-answer .det { padding: 20px; }
+#kind { font-size: 20px; }
+#solution { display: flex; flex-wrap: wrap; gap: 6px; }
+#solution span { background: white; border-radius: 8px; padding: 5px 10px; font-size: 17px; font-weight: 600; margin-top: 9px; }
+#solution span, #operation strong { overflow-wrap: anywhere; }
+#solution, #reason { color: #38365d; }
+#rref .equation { margin: 20px auto 8px; }
+table.augmented td:last-child { border-left: 2px solid #9890cf; color: #4836bb; }
+tr.changed { background: var(--lilac); color: #4731ba; font-weight: 650; }
+#trace { border-top: 1px solid var(--line); padding: 18px 0; }
+#trace button, #restart { color: var(--purple); border: 1px solid var(--line); padding: 6px 14px; }
+#trace button:hover:enabled, #restart:hover { background: var(--lilac); }
+#operation { text-align: center; margin-top: 14px; }
+#operation strong { font-size: 21px; letter-spacing: .01em; color: var(--purple); }
+#operation p, #summary p { margin: 5px 0 20px; color: var(--muted); }
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.comparison > div { background: #fafbfe; padding: 12px; border-radius: 12px; }
+.comparison > span { font-size: 26px; color: var(--purple); }
+.comparison td, #rref td { min-width: 42px; padding: 6px; }
+
+#practice { max-width: 800px; margin: auto; }
+#score { color: var(--purple); }
+progress { display: block; margin: 12px 0 26px; width: 100%; height: 8px; border-radius: 8px; overflow: hidden; accent-color: var(--purple); }
+progress::-webkit-progress-bar { background: #ebebf6; }
+progress::-webkit-progress-value { background: var(--purple); border-radius: 8px; }
+#prompt, #summary { text-align: center; }
+.topic { color: var(--purple); background: var(--lilac); padding: 5px 13px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+#practice h2 { display: block; margin: 18px auto; font-size: 23px; }
+#prompt .equation { margin: 24px auto; }
+#response, #feedback { max-width: 540px; margin: auto; }
+#response label { font-weight: 600; font-size: 15px; }
+#response input:not([type=radio]) { margin: 7px 0; font-size: 16px; font-weight: 500; text-align: left; padding: 0 14px; }
+#response label:has(input[type=radio]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 15px;
+  cursor: pointer;
+  margin-top: 9px;
+}
+#response label:has(:checked) { border-color: var(--purple); background: var(--lilac); }
+#response input[type=radio] { width: 17px; height: 17px; margin: 0; accent-color: var(--purple); }
+#feedback:not(:empty) { margin-top: 18px; padding: 15px 18px; border-radius: 12px; font-size: 15px; }
+#feedback p { margin-top: 4px; }
+.correct { background: #e4f8ef; color: #136448; }
+.incorrect { background: #fff1e0; color: #873e0d; }
+#practice button { margin: 20px auto 0; }
+#practice .primary { width: min(540px, 100%); }
+
+@media (max-width: 1020px) {
+  nav { gap: 14px; }
+  .modes { gap: 15px; }
+  .modes button { font-size: 13px; }
+  #dimensions label { gap: 6px; font-size: 14px; }
+  #dimensions select { min-width: 56px; }
+}
+
 @media (max-width: 960px) {
   .workspace { gap: 16px; }
   .diagram { width: 27%; }
@@ -227,7 +311,9 @@ footer { margin: 32px 0; font-size: 13px; color: var(--muted); text-align: cente
 }
 @media (max-width: 800px) {
   .wrap { max-width: 570px; }
-  nav { height: 64px; gap: 16px; }
+  nav { height: auto; gap: 0 16px; flex-wrap: wrap; padding-top: 12px; }
+  .modes { order: 1; width: 100%; justify-content: space-between; gap: 5px; margin-top: 7px; }
+  .modes button { min-height: 43px; }
   .brand { font-size: 20px; gap: 5px; }
   .brand svg { width: 30px; }
   nav a { padding: 8px; }
@@ -247,10 +333,26 @@ footer { margin: 32px 0; font-size: 13px; color: var(--muted); text-align: cente
   .panel { border-radius: 16px; }
   h2 { font-size: 18px; gap: 7px; }
   h2 svg { width: 20px; }
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .comparison > span { transform: rotate(90deg); justify-self: center; line-height: 1; }
+  .comparison td, #rref td { min-width: 34px; padding: 6px 4px; }
+  #trace button { padding-inline: 7px; font-size: 13px; }
+  #count { font-size: 13px; }
+  #practice h2 { font-size: 20px; }
 }
 @media (max-width: 425px) {
   :root { --pad: 15px; }
   #entries { gap: 5px; }
+  #entries.augmented { gap: 4px; padding-inline: 10px; }
+  #entries.augmented input { padding-inline: 1px; }
+  #dimensions label { font-size: 13px; }
+  #dimensions select { min-width: 47px; padding-inline: 6px; }
+  #samples { font-size: 12px; max-width: 113px; }
+  #trace .row { gap: 5px; }
+  #trace button { border: 0; padding-inline: 0; font-size: 12px; }
+  #count { font-size: 12px; }
+  .modes button { font-size: 12px; }
+  #operation p { font-size: 14px; }
   input { height: 42px; font-size: 16px; }
   .tools { gap: 12px; }
   .tools button, .heading button { font-size: 12px; gap: 4px; }
@@ -265,6 +367,11 @@ footer { margin: 32px 0; font-size: 13px; color: var(--muted); text-align: cente
 }
 @media (max-width: 360px) {
   .tools svg, nav button svg { display: none; }
-  .tools, nav { gap: 9px; }
+  .tools, nav { gap: 6px; }
+  .modes button { font-size: 11px; }
+  #dimensions label { gap: 3px; }
+  #trace .row { flex-wrap: wrap; }
+  #count { order: -1; text-align: center; width: 100%; }
+  #samples { max-width: 104px; }
   .switch button { font-size: 12px; padding-inline: 3px; }
 }

@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Hitung determinan dan invers matriks 2×2 sampai 5×5 dengan pecahan eksak dan penjelasan langkah demi langkah.">
+  <meta name="description" content="Pelajari determinan, invers, eliminasi Gauss–Jordan dan SPL dengan pecahan eksak, langkah interaktif, dan latihan soal.">
   <title>Pandemiks · Kalkulator matriks</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="matrix.js"></script>
   <script defer src="script.js"></script>
+  <script defer src="practice.js"></script>
 </head>
 <body>
   <header>
@@ -24,6 +25,12 @@
         </svg>
         Pandemiks
       </span>
+      <div class="modes" role="group" aria-label="Pilih materi">
+        <button data-mode="matrix" aria-pressed="true">Determinan &amp; invers</button>
+        <button data-mode="gauss" aria-pressed="false">Gauss–Jordan</button>
+        <button data-mode="spl" aria-pressed="false">SPL</button>
+        <button data-mode="quiz" aria-pressed="false">Latihan</button>
+      </div>
       <button type="button" id="help">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14q6-1.5 10 1 4-2.5 10-1V5q-6-1.5-10 1v14"/></svg>
         Panduan
@@ -63,10 +70,10 @@
     <div class="workspace">
       <form id="calculator" class="panel" novalidate>
         <div class="heading">
-          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H3v18h3m12 0h3V3h-3M8 9h1m6 0h1m-8 6h1m6 0h1" stroke-width="2.4"/></svg>Matriks A</h2>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H3v18h3m12 0h3V3h-3M8 9h1m6 0h1m-8 6h1m6 0h1" stroke-width="2.4"/></svg><span id="matrix-title">Matriks A</span></h2>
           <button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .8 6"/></svg>Atur ulang</button>
         </div>
-        <div class="row">
+        <div class="row" id="order">
           <span id="size-label">Ordo</span>
           <div class="switch sizes" role="group" aria-labelledby="size-label">
             <button type="button" data-size="2" aria-pressed="false">2 × 2</button>
@@ -75,18 +82,29 @@
             <button type="button" data-size="5" aria-pressed="false">5 × 5</button>
           </div>
         </div>
+        <div class="row" id="dimensions" hidden>
+          <label><span>Baris</span><select id="rows"></select></label>
+          <label><span>Kolom</span><select id="cols"></select></label>
+        </div>
+        <p id="spl-help" hidden>Isi koefisien tiap persamaan. Kolom <b>b</b> berisi nilai ruas kanan.</p>
         <div class="input-area">
           <div id="entries" class="brackets" role="group" aria-label="Elemen matriks A"></div>
         </div>
         <p id="error" role="alert"></p>
         <div class="tools">
+          <select id="samples" aria-label="Muat contoh SPL tiga variabel" hidden>
+            <option value="" disabled selected>Contoh SPL</option>
+            <option value="unique">Solusi tunggal</option>
+            <option value="infinite">Tak hingga solusi</option>
+            <option value="none">Tanpa solusi</option>
+          </select>
           <button type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3m-3-3 3 3-3 3"/></svg>Acak</button>
           <button type="button" id="identity"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h.1M12 12h.1M17 17h.1" stroke-width="3"/></svg>Identitas</button>
           <button type="button" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 9-6a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H8l-6-6a2 2 0 0 1 0-3l2-2Zm2-1 10 8m-4 4h10"/></svg>Kosongkan</button>
         </div>
         <button class="primary" type="submit">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.3"/></svg>
-          Hitung matriks
+          <span id="action">Hitung matriks</span>
         </button>
       </form>
 
@@ -96,7 +114,16 @@
           <button type="button" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Salin hasil</span></button>
         </div>
         <p id="status" class="sr" role="status"></p>
-        <p id="pending" hidden>Lengkapi matriks, lalu tekan <strong>Hitung matriks</strong>.</p>
+        <p id="pending" hidden>Lengkapi matriks, lalu tekan Enter atau tombol hitung.</p>
+        <div id="linear-answer" hidden>
+          <div class="det">
+            <h3 id="kind"></h3>
+            <div id="solution"></div>
+            <p id="reason"></p>
+          </div>
+          <h3>Bentuk eselon baris tereduksi (RREF)</h3>
+          <div id="rref" class="scroll"></div>
+        </div>
         <div id="answer">
           <div class="det row">
             <div>Determinan<div class="value">det(A) = <strong id="det"></strong></div></div>
@@ -118,6 +145,28 @@
     <section class="panel" id="lesson">
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Langkah penyelesaian</h2>
       <div id="steps"></div>
+      <div id="trace" hidden>
+        <div class="row">
+          <button id="previous" aria-label="Operasi sebelumnya">← Sebelumnya</button>
+          <span id="count"></span>
+          <button id="next" aria-label="Operasi berikutnya">Berikutnya →</button>
+        </div>
+        <div id="operation" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="practice" class="panel" aria-label="Latihan soal" hidden>
+      <div class="row">
+        <span id="question-number"></span>
+        <span id="score"></span>
+      </div>
+      <progress id="progress" aria-label="Jumlah soal dijawab"></progress>
+      <form id="exercise">
+        <div id="prompt"></div>
+        <div id="response"></div>
+        <div id="feedback" role="status"></div>
+        <button type="submit" class="primary" id="check-answer">Periksa jawaban</button>
+      </form>
+      <div id="summary" hidden></div>
     </section>
     <footer>Pandemiks · Papan Determinan dan Matriks</footer>
   </main>
@@ -126,11 +175,12 @@
       <h2 id="guide-title">Panduan singkat</h2>
       <button aria-label="Tutup panduan" autofocus>×</button>
     </form>
-    <p>Pilih ordo untuk memuat contoh. <b>Atur ulang</b> mengembalikan contoh untuk ordo yang sama.</p>
+    <p>Pilih ukuran untuk memuat contoh. <b>Atur ulang</b> mengembalikan contoh untuk ukuran yang sama.</p>
     <p>Isi setiap sel dengan bilangan bulat, desimal atau pecahan, misalnya <b>−3</b>, <b>0,25</b> atau <b>1/4</b>. Gunakan paling banyak 12 digit per sel.</p>
-    <p>Tekan <b>Enter</b> atau <b>Hitung matriks</b>. Jika determinan nol, matriks tidak memiliki invers.</p>
-    <p>Buka langkah di bawah hasil untuk melihat perhitungan. Pilih elemen kofaktor untuk menelusuri minornya.</p>
-    <p>Tampilan desimal dibulatkan hingga 6 angka signifikan. <b>Salin hasil</b> menyalin nilai eksak.</p>
+    <p><b>Determinan &amp; invers.</b> Tekan Enter. Buka langkah kofaktor lalu pilih elemen untuk melihat minornya. Desimal dibulatkan hingga 6 angka signifikan. Salinan hasil selalu eksak.</p>
+    <p><b>Gauss–Jordan.</b> Telusuri operasi baris di bawah hasil. B₁ berarti baris pertama. Warna ungu menandai baris yang diubah.</p>
+    <p><b>SPL.</b> Untuk 2x₁ − x₂ = 3, masukkan 2, -1 dan 3 di baris yang sama. Jika variabel tidak muncul, isi koefisiennya dengan nol. Menu Contoh SPL memuat sistem 3 × 3.</p>
+    <p><b>Latihan.</b> Isi jawaban atau pilih satu opsi. Setiap soal dinilai sekali per sesi. Di akhir sesi kamu bisa mengulangi soal yang salah.</p>
   </dialog>
 </body>
 </html>
